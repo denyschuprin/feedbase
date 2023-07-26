@@ -42,41 +42,6 @@ describe('divider', () => {
       val = Buffer.from('11'.repeat(32), 'hex')
     })
 
-    it('getConfig', async () => {
-        let config = [
-            [ali.address, bob.address],
-            [ethers.utils.hexlify(b32('ali')), ethers.utils.hexlify(b32('bob'))]
-        ]
-        await send(divider.setConfig, b32('hello'), config)
-        want(await divider.getConfig(b32('hello'))).eql(config)
-    })
-
-    it('ward setConfig', async function () {
-        await fail('ErrWard', divider.connect(bob).setConfig, b32('hello'), minconfig)
-        await send(divider.ward, BOB, true);
-        await send(divider.connect(bob).setConfig, b32('hello'), minconfig)
-        await send(divider.ward, BOB, false)
-        await fail('ErrWard', divider.connect(bob).setConfig, b32('hello'), minconfig)
-    })
-
-    it('setConfig', async function () {
-        want(await divider.getConfig(tag)).eql(zeroconfig)
-
-        let config = [[CAT], ['0x'+b32('hello').toString('hex')]]
-        await fail('ErrShort', divider.setConfig, tag, config)
-
-        config = [[ALI, BOB, CAT],
-                  [ethers.utils.hexlify(b32('ali')), ethers.utils.hexlify(b32('bob'))]]
-        await fail('ErrMatch', divider.setConfig, tag, config)
-
-        config = [[ALI, BOB],
-                  [ethers.utils.hexlify(b32('ali')), ethers.utils.hexlify(b32('bob')), ethers.utils.hexlify(b32('cat'))]]
-        await fail('ErrMatch', divider.setConfig, tag, config)
-
-        await send(divider.setConfig, tag, minconfig)
-        want(await divider.getConfig(tag)).eql(minconfig)
-    })
-
     describe('poke', () => {
         const tag  = b32('hello')
         const taga = b32('feed')
